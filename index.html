@@ -843,7 +843,7 @@
             const updateTimer = () => {
                 const now = new Date();
                 let year = now.getFullYear();
-                let targetDate = new Date(year, 10, 30, 23, 59, 59);
+                let targetDate = new Date(year, 10, 29, 23, 59, 59);
                 if (now > targetDate) targetDate = new Date(year + 1, 10, 30, 23, 59, 59);
 
                 const diff = targetDate - now;
