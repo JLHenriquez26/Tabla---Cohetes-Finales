@@ -886,7 +886,7 @@
             }
         }
 
-        function renderLeaderboards() {
+function renderLeaderboards() {
             if (!teams || teams.length === 0) {
                 document.getElementById('overallLeaderboardBody').innerHTML = `<tr><td colspan="7" class="empty-msg">No hay registros aún.</td></tr>`;
                 document.getElementById('heightLeaderboardBody').innerHTML = `<tr><td colspan="5" class="empty-msg">No hay registros aún.</td></tr>`;
@@ -894,6 +894,13 @@
                 document.getElementById('parabolicLeaderboardBody').innerHTML = `<tr><td colspan="5" class="empty-msg">No hay registros aún.</td></tr>`;
                 return;
             }
+
+            const formatBadge = (pos) => {
+                if (pos === 1) return `<span class="pos-badge pos-1">🥇 1</span>`;
+                if (pos === 2) return `<span class="pos-badge pos-2">🥈 2</span>`;
+                if (pos === 3) return `<span class="pos-badge pos-3">🥉 3</span>`;
+                return `<span class="pos-badge">${pos}</span>`;
+            };
 
             const processed = teams.map((item, idx) => {
                 const theo = parseFloat(item.theoreticalHeight) || 0;
@@ -904,84 +911,63 @@
                 return { ...item, _id: idx, diff, maxH, score };
             });
 
-            // TABLA 1: Categoría 1: ALTURA MÁXIMA (Mayor a menor)
+            // TABLA 1: Categoría 1: ALTURA MÁXIMA (Mayor a menor, ranking denso)
             const heightSorted = [...processed].sort((a, b) => b.maxH - a.maxH);
             let posHeight = 1;
             const rankedHeight = heightSorted.map((item, index) => {
-                if (index > 0 && item.maxH !== heightSorted[index - 1].maxH) posHeight = index + 1;
+                if (index > 0 && item.maxH !== heightSorted[index - 1].maxH) posHeight += 1;
                 return { ...item, pos: posHeight };
             });
 
-            document.getElementById('heightLeaderboardBody').innerHTML = rankedHeight.map(item => {
-                let badge = `<span class="pos-badge">${item.pos}</span>`;
-                if (item.pos === 1) badge = `<span class="pos-badge pos-1">🥇 1</span>`;
-                else if (item.pos === 2) badge = `<span class="pos-badge pos-2">🥈 2</span>`;
-                else if (item.pos === 3) badge = `<span class="pos-badge pos-3">🥉 3</span>`;
+            document.getElementById('heightLeaderboardBody').innerHTML = rankedHeight.map(item => `
+                <tr>
+                    <td style="text-align: center;">${formatBadge(item.pos)}</td>
+                    <td>${item.group || '-'}</td>
+                    <td>${item.team || '-'}</td>
+                    <td>${item.rocket || '-'}</td>
+                    <td class="height-tag">${item.maxH} m</td>
+                </tr>
+            `).join('');
 
-                return `
-                    <tr>
-                        <td style="text-align: center;">${badge}</td>
-                        <td>${item.group || '-'}</td>
-                        <td>${item.team || '-'}</td>
-                        <td>${item.rocket || '-'}</td>
-                        <td class="height-tag">${item.maxH} m</td>
-                    </tr>
-                `;
-            }).join('');
-
-            // TABLA 2: Categoría 2: Menor Diferencia (Menor a mayor diferencia entre teórica y sensor)
+            // TABLA 2: Categoría 2: Menor Diferencia / Precisión (Menor a mayor, ranking denso)
             const diffSorted = [...processed].sort((a, b) => a.diff - b.diff);
             let posDiff = 1;
             const rankedDiff = diffSorted.map((item, index) => {
-                if (index > 0 && item.diff !== diffSorted[index - 1].diff) posDiff = index + 1;
+                if (index > 0 && item.diff !== diffSorted[index - 1].diff) posDiff += 1;
                 return { ...item, pos: posDiff };
             });
 
-            document.getElementById('diffLeaderboardBody').innerHTML = rankedDiff.map(item => {
-                let badge = `<span class="pos-badge">${item.pos}</span>`;
-                if (item.pos === 1) badge = `<span class="pos-badge pos-1">🥇 1</span>`;
-                else if (item.pos === 2) badge = `<span class="pos-badge pos-2">🥈 2</span>`;
-                else if (item.pos === 3) badge = `<span class="pos-badge pos-3">🥉 3</span>`;
+            document.getElementById('diffLeaderboardBody').innerHTML = rankedDiff.map(item => `
+                <tr>
+                    <td style="text-align: center;">${formatBadge(item.pos)}</td>
+                    <td>${item.group || '-'}</td>
+                    <td>${item.team || '-'}</td>
+                    <td>${item.rocket || '-'}</td>
+                    <td>${item.theoreticalHeight} m</td>
+                    <td>${item.sensorHeight} m</td>
+                    <td class="diff-tag">${item.diff.toFixed(2)} m</td>
+                </tr>
+            `).join('');
 
-                return `
-                    <tr>
-                        <td style="text-align: center;">${badge}</td>
-                        <td>${item.group || '-'}</td>
-                        <td>${item.team || '-'}</td>
-                        <td>${item.rocket || '-'}</td>
-                        <td>${item.theoreticalHeight} m</td>
-                        <td>${item.sensorHeight} m</td>
-                        <td class="diff-tag">${item.diff.toFixed(2)} m</td>
-                    </tr>
-                `;
-            }).join('');
-
-            // TABLA 3: Categoría 3: Tiro Parabólico (Mayor a menor puntaje de impacto)
+            // TABLA 3: Categoría 3: Tiro Parabólico (Mayor a menor, ranking denso: 1ros, 2dos, 3ros...)
             const parabolicSorted = [...processed].sort((a, b) => b.score - a.score);
             let posParabolic = 1;
             const rankedParabolic = parabolicSorted.map((item, index) => {
-                if (index > 0 && item.score !== parabolicSorted[index - 1].score) posParabolic = index + 1;
+                if (index > 0 && item.score !== parabolicSorted[index - 1].score) posParabolic += 1;
                 return { ...item, pos: posParabolic };
             });
 
-            document.getElementById('parabolicLeaderboardBody').innerHTML = rankedParabolic.map(item => {
-                let badge = `<span class="pos-badge">${item.pos}</span>`;
-                if (item.pos === 1) badge = `<span class="pos-badge pos-1">🥇 1</span>`;
-                else if (item.pos === 2) badge = `<span class="pos-badge pos-2">🥈 2</span>`;
-                else if (item.pos === 3) badge = `<span class="pos-badge pos-3">🥉 3</span>`;
+            document.getElementById('parabolicLeaderboardBody').innerHTML = rankedParabolic.map(item => `
+                <tr>
+                    <td style="text-align: center;">${formatBadge(item.pos)}</td>
+                    <td>${item.group || '-'}</td>
+                    <td>${item.team || '-'}</td>
+                    <td>${item.rocket || '-'}</td>
+                    <td class="score-tag">${item.score} pts</td>
+                </tr>
+            `).join('');
 
-                return `
-                    <tr>
-                        <td style="text-align: center;">${badge}</td>
-                        <td>${item.group || '-'}</td>
-                        <td>${item.team || '-'}</td>
-                        <td>${item.rocket || '-'}</td>
-                        <td class="score-tag">${item.score} pts</td>
-                    </tr>
-                `;
-            }).join('');
-
-            // TABLA GENERAL: Todas las posiciones por Promedio de posiciones + Empates compartidos
+            // TABLA GENERAL: Promedio de posiciones + Empates compartidos
             const heightPosMap = new Map(rankedHeight.map(item => [item._id, item.pos]));
             const diffPosMap = new Map(rankedDiff.map(item => [item._id, item.pos]));
             const parabolicPosMap = new Map(rankedParabolic.map(item => [item._id, item.pos]));
@@ -1018,24 +1004,17 @@
                 return { ...item, pos: posOverall };
             });
 
-            document.getElementById('overallLeaderboardBody').innerHTML = rankedOverall.map(item => {
-                let badge = `<span class="pos-badge">${item.pos}</span>`;
-                if (item.pos === 1) badge = `<span class="pos-badge pos-1">🥇 1</span>`;
-                else if (item.pos === 2) badge = `<span class="pos-badge pos-2">🥈 2</span>`;
-                else if (item.pos === 3) badge = `<span class="pos-badge pos-3">🥉 3</span>`;
-
-                return `
-                    <tr>
-                        <td style="text-align: center;">${badge}</td>
-                        <td>${item.group || '-'}</td>
-                        <td>${item.team || '-'}</td>
-                        <td>${item.rocket || '-'}</td>
-                        <td style="text-align: center;">#${item.p1}</td>
-                        <td style="text-align: center;">#${item.p2}</td>
-                        <td style="text-align: center;">#${item.p3}</td>
-                    </tr>
-                `;
-            }).join('');
+            document.getElementById('overallLeaderboardBody').innerHTML = rankedOverall.map(item => `
+                <tr>
+                    <td style="text-align: center;">${formatBadge(item.pos)}</td>
+                    <td>${item.group || '-'}</td>
+                    <td>${item.team || '-'}</td>
+                    <td>${item.rocket || '-'}</td>
+                    <td style="text-align: center;">#${item.p1}</td>
+                    <td style="text-align: center;">#${item.p2}</td>
+                    <td style="text-align: center;">#${item.p3}</td>
+                </tr>
+            `).join('');
         }
     </script>
 </body>
