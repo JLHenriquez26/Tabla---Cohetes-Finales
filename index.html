@@ -967,7 +967,7 @@ function renderLeaderboards() {
                 </tr>
             `).join('');
 
-            // TABLA GENERAL: Promedio de posiciones + Empates compartidos
+            // TABLA GENERAL: Promedio de posiciones + Ranking denso continuo
             const heightPosMap = new Map(rankedHeight.map(item => [item._id, item.pos]));
             const diffPosMap = new Map(rankedDiff.map(item => [item._id, item.pos]));
             const parabolicPosMap = new Map(rankedParabolic.map(item => [item._id, item.pos]));
@@ -992,6 +992,7 @@ function renderLeaderboards() {
             });
 
             const isSameStanding = (a, b) =>
+                Math.abs(a.avg - b.avg) <= 1e-6 &&
                 a.sortedPositions[0] === b.sortedPositions[0] &&
                 a.sortedPositions[1] === b.sortedPositions[1] &&
                 a.sortedPositions[2] === b.sortedPositions[2];
@@ -999,7 +1000,7 @@ function renderLeaderboards() {
             let posOverall = 1;
             const rankedOverall = overallSorted.map((item, index) => {
                 if (index > 0 && !isSameStanding(item, overallSorted[index - 1])) {
-                    posOverall = index + 1;
+                    posOverall += 1;
                 }
                 return { ...item, pos: posOverall };
             });
@@ -1015,6 +1016,7 @@ function renderLeaderboards() {
                     <td style="text-align: center;">#${item.p3}</td>
                 </tr>
             `).join('');
+        }
         }
     </script>
 </body>
